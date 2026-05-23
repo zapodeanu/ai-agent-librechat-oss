@@ -1,0 +1,11 @@
+.venv
+.env
+environment.env
+logs/
+images/
+uploads/
+librechat-src/
+.backend.pid
+.DS_Store
+.idea/
+*.egg-info/

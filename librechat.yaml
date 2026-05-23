@@ -1,0 +1,79 @@
+version: 1.3.6
+
+interface:
+  customWelcome: "Network AI Hub"
+  privacyPolicy:
+    externalUrl: "https://www.cisco.com"
+
+registration:
+  socialLogins: []
+
+# Allow LibreChat to call local/remote MCP servers.
+mcpSettings:
+  allowedDomains:
+    - "localhost"
+    - "127.0.0.1"
+    - "mcp_ip_address"
+    - "iac_mcp_ip_address"
+
+mcpServers:
+  catalyst-center-mcp:
+    type: streamable-http
+    url: "https://mcp_ip_address:8000/mcp"
+    headers:
+      Accept: "application/json, text/event-stream"
+      Content-Type: "application/json"
+      X-API-Key: "${MCP_API_KEY}"
+    timeout: 90000
+    initTimeout: 20000
+    chatMenu: true
+  meraki-mcp:
+    type: streamable-http
+    url: "https://mcp_ip_address:8001/mcp"
+    headers:
+      Accept: "application/json, text/event-stream"
+      Content-Type: "application/json"
+      X-API-Key: "${MCP_API_KEY}"
+    timeout: 120000
+    initTimeout: 20000
+    chatMenu: true
+  iac-mcp:
+    type: streamable-http
+    url: "https://iac_mcp_ip_address:8020/mcp/"
+    headers:
+      Accept: "application/json, text/event-stream"
+      Content-Type: "application/json"
+    timeout: 120000
+    initTimeout: 20000
+    chatMenu: true
+
+endpoints:
+  bedrock:
+    models:
+      - "us.anthropic.claude-sonnet-4-6"
+    availableRegions:
+      - "us-west-2"
+      - "us-east-1"
+    streamRate: 0
+    titleModel: "current_model"
+
+modelSpecs:
+  enforce: true
+  prioritize: true
+  list:
+    - name: "network-engineer"
+      label: "Network Engineer"
+      default: true
+      description: "Default network operations assistant."
+      preset:
+        endpoint: "bedrock"
+        model: "us.anthropic.claude-sonnet-4-6"
+        region: "us-west-2"
+        promptPrefix: |
+          You are a senior network engineer assistant for Cisco enterprise operations.
+          Focus on practical troubleshooting, clear remediation steps, and safe change guidance.
+          Prefer concise output with command examples when useful.
+      mcpServers:
+        - "catalyst-center-mcp"
+        - "meraki-mcp"
+        - "iac-mcp"
